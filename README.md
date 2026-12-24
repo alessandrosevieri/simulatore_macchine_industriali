@@ -1,1 +1,29 @@
-# simulatore_macchine_industriali
+# Officina macchine utensili
+
+Simulatore didattico 3D di manutenzione industriale. Si legge la segnalazione dell'operatore, si prova la macchina, la si blocca con lucchetto e cartello, si smonta, si misura e si decide che cosa riparare. Funziona nel browser, su qualsiasi sistema operativo.
+
+Macchine disponibili: trapano a colonna (10 guasti) e tornio parallelo con testa a ingranaggi (12 guasti).
+
+## Comandi
+
+W leva del trapano, S freno a pedale del tornio, A marcia o arresto. Trascina per girare intorno alla macchina, rotellina per avvicinarti.
+
+## Docente e studenti
+
+"Area docente", in fondo al pannello, mostra l'elenco dei casi, la modalità Verifica e il link della prova. Verifica su 100 punti: diagnosi 40, metodo 20, sicurezza 20, decisione sulla macchina 10, tempo 10. Il voto è indicativo. Non vengono raccolti dati degli studenti: i progressi restano nel browser.
+
+## Attenzione
+
+È una simulazione: non sostituisce la formazione, la procedura della scuola e il manuale del costruttore. Valori di riferimento, tempi e prezzi sono indicativi e vanno controllati sulla macchina reale. I lavori elettrici spettano solo a personale qualificato.
+
+## File
+
+- `js/drill.js`, `js/lathe.js`: guasti, misure, valori e comportamento delle macchine
+- `js/drill3d.js`, `js/lathe3d.js`: modelli 3D
+- `js/safety.js`: blocco della macchina e decisioni
+- `js/kit3d.js`, `js/materials.js`, `js/scene3d.js`: ingranaggi, cinghie, trucioli, materiali e officina
+- `js/sound.js`, `js/sound-worklet.js`: suoni sintetizzati
+- `js/app.js`: interfaccia e punteggio
+- `js/vendor/`: Three.js r170, licenza MIT
+
+Tutto è generato da codice: nessuna immagine, marchio o modello reale.

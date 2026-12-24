@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Officina macchine utensili</title>
+<meta name="description" content="Simulatore didattico 3D di manutenzione delle macchine utensili: trapano a colonna e tornio parallelo.">
+<link rel="stylesheet" href="css/styles.css">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<main class="app">
+  <section class="stage" aria-label="Officina 3D">
+    <canvas id="scene" tabindex="0" aria-label="Scena 3D: trascina per ruotare, rotellina per avvicinarti"></canvas>
+    <div id="marks"></div>
+    <div class="job"><div class="job-h"><b>Segnalazione dell'operatore</b><span id="tag"></span></div><p id="caseText"></p></div>
+    <div class="views" id="views" role="group" aria-label="Viste"><button data-v="all">Tutta la macchina</button><button data-v="work">Zona di lavoro</button><button data-v="drive">Trasmissione</button><button id="glass" aria-pressed="false">Vedi dentro</button></div>
+    <details class="strip" id="strip"><summary>Smontaggio</summary><button id="allOn">Rimonta tutto</button><ol id="steps"></ol></details>
+    <div class="info" id="info" hidden><b></b><p></p></div>
+    <div class="instr" id="instr" hidden></div>
+    <div class="hint" id="hint" role="status" hidden><span></span><button hidden></button></div>
+    <div class="ctrl" id="ctrl">
+      <div class="push"><button id="go" class="go">Marcia</button><button id="halt" class="halt">Arresto</button><button id="emg" class="emg" aria-label="Arresto di emergenza">STOP</button></div>
+      <div class="cmds">
+        <label class="spd">Velocità<select id="speed"></select></label>
+        <label class="lev" id="levRow">Leva di avanzamento (tasto W)<input type="range" id="lev" min="0" max="100" value="0"></label>
+        <button id="pass">Fai una passata</button><button id="cool" aria-pressed="false">Refrigerante</button><button id="pedal" aria-pressed="false">Freno a pedale (S)</button><button id="fresh">Pezzo nuovo</button>
+      </div>
+      <canvas id="dials" width="560" height="260" role="img" aria-label="Contagiri e amperometro"></canvas>
+      <button id="snd" aria-pressed="true">Audio</button>
+    </div>
+    <div class="load" id="load">Preparo l'officina…</div>
+  </section>
+  <aside class="side">
+    <header><h1>Officina macchine</h1><span id="timer">00:00</span></header>
+    <div class="setup">
+      <label class="wide">Macchina<select id="mach"></select></label>
+      <label class="doc">Caso<select id="caseSel"></select></label>
+      <label class="doc">Modalità<select id="mode"><option value="guided">Guidata</option><option value="exam">Verifica</option></select></label>
+      <button id="newCase" class="main">Nuovo caso</button>
+      <button id="mkLink" class="wide doc">Copia il link della prova per gli studenti</button><p id="linkTxt" class="wide empty doc" hidden></p>
+    </div>
+    <nav class="tabs" role="tablist"><button role="tab" data-t="tools" aria-selected="true">Strumenti</button><button role="tab" data-t="safe">Sicurezza</button><button role="tab" data-t="diag">Diagnosi</button></nav>
+    <div class="tab" id="t-tools">
+      <p class="state" id="state"></p>
+      <div class="tools" id="tools"></div><h2>Rilievi</h2><p class="empty" id="noRead">Scegli uno strumento, poi clicca sui punti arancioni sulla macchina.</p>
+      <table id="reads" hidden><thead><tr><th>Punto</th><th>Valore</th><th class="esito">Esito</th></tr></thead><tbody></tbody></table>
+      <details><summary>Valori di riferimento</summary><dl id="refs"></dl></details>
+    </div>
+    <div class="tab" id="t-safe" hidden>
+      <div class="hv" id="ready"><h2>Prima di avviare</h2><p>Scegli solo ciò che va fatto, poi controlla.</p><div id="readyList"></div><button id="readyOk" class="main">Controlla</button></div>
+      <div class="hv" id="loto"><h2>Prima di mettere le mani dentro</h2><p id="lotoTxt"></p><div id="lotoList"></div><button id="lotoOff" hidden>Togli il blocco e rimetti in servizio</button></div>
+      <p class="empty">È una simulazione. Su una macchina vera segui la procedura della scuola e il manuale del costruttore. I lavori elettrici spettano solo a personale qualificato.</p>
+    </div>
+    <div class="tab" id="t-diag" hidden>
+      <label class="col">Qual è il guasto?<select id="diag"></select></label>
+      <label class="col">Che cosa decidi per la macchina?<select id="urg"></select></label>
+      <button id="confirm" class="main">Conferma diagnosi</button>
+      <div id="fb" role="status" hidden></div>
+      <h2>Guasti risolti <span id="score"></span></h2><div class="dots" id="dots"></div>
+      <details class="doc"><summary>Impostazioni del docente</summary><label class="col">Costo orario della manodopera (€)<input type="number" id="rate" min="1" step="1"></label></details>
+    </div>
+    <div class="doc bug"><button id="bug">Segnala un problema</button><div id="bugBox" hidden><label class="col">Che cosa non va?<textarea id="bugTxt" rows="4"></textarea></label><button id="bugOk" class="main">Copia la segnalazione</button><p class="empty">Incollala in un messaggio o in un'email.</p></div></div>
+    <button id="role">Area docente</button>
+  </aside>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
