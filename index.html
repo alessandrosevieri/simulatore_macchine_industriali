@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Officina macchine utensili</title>
-<meta name="claude:search" content="Simulatore didattico 3D di manutenzione industriale: trapano a colonna, tornio, fresatrice e rettificatrice da avviare, bloccare con lucchetto e cartello, smontare e misurare per trovare 44 guasti. Aspetto da videogioco di simulazione meccanica, con officina, trucioli, ingranaggi e suoni.">
-<meta name="description" content="Simulatore didattico 3D di manutenzione delle macchine utensili: trapano a colonna, tornio, fresatrice e rettificatrice.">
+<meta name="claude:search" content="Simulatore didattico 3D di manutenzione industriale: trapano a colonna, tornio, fresatrice, rettificatrice e impianto pneumatico da avviare, bloccare con lucchetto e cartello, smontare e misurare per trovare 56 guasti. Aspetto da videogioco di simulazione meccanica, con officina, trucioli, ingranaggi e suoni.">
+<meta name="description" content="Simulatore didattico 3D di manutenzione delle macchine utensili: trapano a colonna, tornio, fresatrice, rettificatrice e impianto pneumatico.">
 <link rel="stylesheet" href="css/styles.css">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
@@ -25,7 +25,7 @@
       <div class="cmds">
         <label class="spd"><span id="spName">Velocità</span><select id="speed"></select></label>
         <label class="lev" id="levRow">Leva di avanzamento (tasto W)<input type="range" id="lev" min="0" max="100" value="0"></label>
-        <button id="mag" aria-pressed="true">Magnete</button><button id="table" aria-pressed="false">Tavola</button><button id="pass">Fai una passata</button><button id="cool" aria-pressed="false">Refrigerante</button><button id="pedal" aria-pressed="false">Freno a pedale (S)</button><button id="fresh">Pezzo nuovo</button>
+        <button id="air" aria-pressed="true">Aria aperta</button><button id="mag" aria-pressed="true">Magnete</button><button id="table" aria-pressed="false">Tavola</button><button id="pass">Fai una passata</button><button id="cool" aria-pressed="false">Refrigerante</button><button id="pedal" aria-pressed="false">Freno a pedale (S)</button><button id="fresh">Pezzo nuovo</button>
       </div>
       <canvas id="dials" width="560" height="260" role="img" aria-label="Contagiri e amperometro"></canvas>
       <button id="snd" aria-pressed="true">Audio</button>
@@ -41,7 +41,7 @@
       <button id="newCase" class="main">Nuovo caso</button>
       <button id="mkLink" class="wide doc">Copia il link della prova per gli studenti</button><p id="linkTxt" class="wide empty doc" hidden></p>
     </div>
-    <nav class="tabs" role="tablist"><button role="tab" data-t="tools" aria-selected="true">Strumenti</button><button role="tab" data-t="safe">Sicurezza</button><button role="tab" data-t="diag">Diagnosi</button></nav>
+    <nav class="tabs" role="tablist"><button role="tab" data-t="tools" aria-selected="true">Strumenti</button><button role="tab" data-t="safe">Sicurezza</button><button role="tab" data-t="schema" id="tabSch" hidden>Schema</button><button role="tab" data-t="diag">Diagnosi</button></nav>
     <div class="tab" id="t-tools">
       <p class="state" id="state"></p>
       <div class="tools" id="tools"></div><h2>Rilievi</h2><p class="empty" id="noRead">Scegli uno strumento, poi clicca sui punti arancioni sulla macchina.</p>
@@ -53,6 +53,7 @@
       <div class="hv" id="loto"><h2>Prima di mettere le mani dentro</h2><p id="lotoTxt"></p><div id="lotoList"></div><button id="lotoOff" hidden>Togli il blocco e rimetti in servizio</button></div>
       <p class="empty">È una simulazione. Su una macchina vera segui la procedura della scuola e il manuale del costruttore. I lavori elettrici spettano solo a personale qualificato.</p>
     </div>
+    <div class="tab" id="t-schema" hidden></div>
     <div class="tab" id="t-diag" hidden>
       <label class="col">Qual è il guasto?<select id="diag"></select></label>
       <label class="col">Che cosa decidi per la macchina?<select id="urg"></select></label>

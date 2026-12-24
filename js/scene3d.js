@@ -8,8 +8,9 @@ import { buildDrill } from './drill3d.js';
 import { buildLathe } from './lathe3d.js';
 import { buildMill } from './mill3d.js';
 import { buildGrinder } from './grinder3d.js';
+import { buildPneu } from './pneu3d.js';
 
-const BUILD = { drill: buildDrill, lathe: buildLathe, mill: buildMill, grinder: buildGrinder };
+const BUILD = { drill: buildDrill, lathe: buildLathe, mill: buildMill, grinder: buildGrinder, pneu: buildPneu };
 function workshop() {
   const w = new THREE.Group(), ob = w.userData.ob = [], floor = canvasTex(1024, 1024, (g, W, H) => { g.fillStyle = '#73797a'; g.fillRect(0, 0, W, H); for (let i = 0; i < 12000; i++) { const v = 90 + Math.random() * 70; g.fillStyle = `rgba(${v},${v},${v},.10)`; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); } for (let i = 0; i < 9; i++) { const x = Math.random() * W, y = Math.random() * H, r = 12 + Math.random() * 30, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(35,32,28,.28)'); q.addColorStop(1, 'rgba(35,32,28,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); } g.strokeStyle = 'rgba(40,42,43,.5)'; g.lineWidth = 3; g.strokeRect(0, 0, W, H); });
   floor.repeat.set(4, 4); mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), std({ map: floor, roughness: .5, metalness: .05 }), null, V(0, 0, 0), w).castShadow = false; const yl = std({ color: 0xe0ac18, roughness: .6 }); for (const [x, z, a, b] of [[0, 11, 34, .5], [0, -11.5, 34, .5], [-17, 0, .5, 22.5], [17, 0, .5, 22.5]]) mesh(new THREE.BoxGeometry(a, .02, b), yl, null, V(x, .012, z), w).castShadow = false;
