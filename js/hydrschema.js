@@ -1,0 +1,20 @@
+// Schema oleodinamico a simboli, aggiornato mentre la pressa lavora.
+const L = (id, d, dash) => `<path id="l-${id}" class="ln${dash ? ' pil' : ''}" d="${d}"/>`, T = (x, y, s, c = '') => `<text x="${x}" y="${y}" ${c}>${s}</text>`;
+export const hydrSchema = {
+  svg: `<svg class="hy" viewBox="0 0 370 486" role="img" aria-label="Schema oleodinamico della pressa">
+  ${L('A', 'M168 206V38H222')}${L('B1', 'M190 206V172')}${L('B2', 'M190 146V106H222')}${L('pil', 'M168 159H180', 1)}
+  ${L('P', 'M168 240V360M168 322H238')}${L('g', 'M168 300H112')}${L('S', 'M168 392V404M168 428V446')}${L('T', 'M190 240V262H318V282M318 310V328M318 356V446')}${L('R', 'M252 336V446')}
+  <g class="sy"><rect x="222" y="26" width="44" height="92"/><g id="c-Y"><rect class="pi" x="223" y="30" width="42" height="9"/><path class="rod" d="M244 39V128"/><path class="rod" d="M226 128H262"/></g>
+  <rect x="178" y="146" width="24" height="26"/><circle cx="190" cy="158" r="5"/><path class="tk" d="M182 160l8 9 8-9"/>
+  <g id="v-D"><rect x="128" y="206" width="34" height="34"/><rect x="162" y="206" width="34" height="34"/><rect x="196" y="206" width="34" height="34"/><path class="ar" d="M134 239V208M156 207V238"/><path class="ar" d="M202 239L224 208M224 239L202 208"/><path class="tk" d="M168 206v7m-4 0h8M190 206v7m-4 0h8M168 240v-10h22v10"/><g id="so1"><rect x="110" y="214" width="18" height="18"/><path class="tk" d="M112 230l14-14"/></g><g id="so2"><rect x="230" y="214" width="18" height="18"/><path class="tk" d="M232 216l14 14"/></g></g>
+  <circle cx="100" cy="300" r="12"/><path id="ndl" class="ar2" d="M100 300L93 307"/><path class="tk" d="M160 270q6 6 0 12M176 270q-6 6 0 12"/>
+  <g id="rel"><rect x="238" y="308" width="28" height="28"/><path id="rarr" class="ar" d="M246 333V312"/><path class="tk" d="M266 322l4-4 3 8 3-8 3 8 3-4"/></g>
+  <path d="M318 282l14 14-14 14-14-14z"/><path class="tk" d="M304 296h-8m0 0l4-3m-4 3l4 3M332 296h8"/><path d="M318 328l14 14-14 14-14-14z"/><path class="tk" d="M304 342h28" stroke-dasharray="3 2"/>
+  <circle cx="168" cy="376" r="16"/><path class="fil" d="M168 360l6 10h-12z"/><circle cx="112" cy="376" r="13"/><path class="tk" d="M125 376h27"/><path d="M168 404l12 12-12 12-12-12z"/><path class="tk" d="M156 416h24" stroke-dasharray="3 2"/><path class="tk" d="M140 436v22h204v-22"/></g>
+  ${T(107, 381, 'M')}${T(272, 60, 'Cilindro')}${T(14, 156, 'Ritegno pilotato')}${T(14, 196, 'Distributore')}${T(14, 288, 'Manometro')}${T(228, 300, 'Massima')}${T(204, 400, 'Pompa')}${T(14, 420, 'Filtro aspirazione')}${T(150, 476, 'Serbatoio')}${T(270, 276, 'Radiatore', 'style="font-size:10px"')}${T(270, 372, 'Filtro', 'style="font-size:10px"')}${T(184, 279, 'Regolatore', 'style="font-size:10px"')}</svg><p class="empty">Rosso: olio in pressione. Blu: ritorno al serbatoio. Al centro il distributore lascia girare la pompa senza carico; la valvola di massima si apre solo se la pressione arriva a 160 bar.</p>`,
+  update(el, m) {
+    const go = m.wm > .3 && !m.s.coup, d = m.dir, set = (k, c) => { const e = el.querySelector('#l-' + k); if (e) { e.classList.toggle('on', c === 1); e.classList.toggle('ret', c === 2); } }, mv = (i, x, y = 0) => el.querySelector(i)?.setAttribute('transform', `translate(${x} ${y})`);
+    const hp = go && (d || m.p > 15); set('P', hp ? 1 : go ? 2 : 0); set('g', hp ? 1 : go ? 2 : 0); set('S', go ? 2 : 0); set('A', go && d > 0 ? 1 : go && d < 0 && m.v ? 2 : 0); set('pil', go && d > 0 ? 1 : 0); set('B1', go && d < 0 ? 1 : go && d > 0 && m.v ? 2 : 0); set('B2', go && d < 0 ? 1 : go && d > 0 && m.v ? 2 : m.y < .75 ? 1 : 0); set('T', go && (m.v || !d) ? 2 : 0); set('R', m.over ? 2 : 0);
+    mv('#v-D', d * 34); mv('#c-Y', 0, m.y / .8 * 66); mv('#rarr', m.over ? 6 : 0); el.querySelector('#rel')?.classList.toggle('act', !!m.over); el.querySelector('#so1')?.classList.toggle('act', m.cmd > 0 && !m.s.sol && m.power && !m.emg && !(m.beam && !m.s.barr)); el.querySelector('#so2')?.classList.toggle('act', m.cmd < 0 && m.power && !m.emg); el.querySelector('#ndl')?.setAttribute('transform', `rotate(${m.p * 1.35} 100 300)`);
+  }
+};

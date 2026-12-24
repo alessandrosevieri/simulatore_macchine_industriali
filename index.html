@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Officina macchine utensili</title>
-<meta name="claude:search" content="Simulatore didattico 3D di manutenzione industriale: trapano a colonna, tornio, fresatrice, rettificatrice e impianto pneumatico da avviare, bloccare con lucchetto e cartello, smontare e misurare per trovare 56 guasti. Aspetto da videogioco di simulazione meccanica, con officina, trucioli, ingranaggi e suoni.">
-<meta name="description" content="Simulatore didattico 3D di manutenzione delle macchine utensili: trapano a colonna, tornio, fresatrice, rettificatrice e impianto pneumatico.">
+<meta name="claude:search" content="Simulatore didattico 3D di manutenzione industriale: trapano a colonna, tornio, fresatrice, rettificatrice, impianto pneumatico e pressa oleodinamica da avviare, bloccare con lucchetto e cartello, smontare e misurare per trovare 69 guasti. Aspetto da videogioco di simulazione meccanica, con officina, trucioli, ingranaggi e suoni.">
+<meta name="description" content="Simulatore didattico 3D di manutenzione delle macchine utensili: trapano a colonna, tornio, fresatrice, rettificatrice, impianto pneumatico e pressa oleodinamica.">
 <link rel="stylesheet" href="css/styles.css">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
@@ -25,7 +25,7 @@
       <div class="cmds">
         <label class="spd"><span id="spName">Velocità</span><select id="speed"></select></label>
         <label class="lev" id="levRow">Leva di avanzamento (tasto W)<input type="range" id="lev" min="0" max="100" value="0"></label>
-        <button id="air" aria-pressed="true">Aria aperta</button><button id="home">Riporta indietro i cilindri</button><button id="mag" aria-pressed="true">Magnete</button><button id="table" aria-pressed="false">Tavola</button><button id="pass">Fai una passata</button><button id="cool" aria-pressed="false">Refrigerante</button><button id="pedal" aria-pressed="false">Freno a pedale (S)</button><button id="fresh">Pezzo nuovo</button>
+        <button id="down">Due mani: scendi (W)</button><button id="up">Sali (S)</button><button id="beam" aria-pressed="false">Asta nella barriera</button><button id="air" aria-pressed="true">Aria aperta</button><button id="home">Riporta indietro i cilindri</button><button id="mag" aria-pressed="true">Magnete</button><button id="table" aria-pressed="false">Tavola</button><button id="pass">Fai una passata</button><button id="cool" aria-pressed="false">Refrigerante</button><button id="pedal" aria-pressed="false">Freno a pedale (S)</button><button id="fresh">Pezzo nuovo</button>
       </div>
       <canvas id="dials" width="560" height="260" role="img" aria-label="Contagiri e amperometro"></canvas>
       <button id="snd" aria-pressed="true">Audio</button>
