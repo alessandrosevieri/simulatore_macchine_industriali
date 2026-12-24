@@ -1,0 +1,1 @@
+# simulatore_macchine_industriali
