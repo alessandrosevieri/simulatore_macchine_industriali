@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Officina macchine utensili</title>
-<meta name="claude:search" content="Simulatore didattico 3D di manutenzione industriale: trapano a colonna e tornio parallelo da avviare, bloccare con lucchetto e cartello, smontare e misurare per trovare 22 guasti. Aspetto da videogioco di simulazione meccanica, con officina, trucioli, ingranaggi e suoni.">
-<meta name="description" content="Simulatore didattico 3D di manutenzione delle macchine utensili: trapano a colonna e tornio parallelo.">
+<meta name="claude:search" content="Simulatore didattico 3D di manutenzione industriale: trapano a colonna, tornio, fresatrice e rettificatrice da avviare, bloccare con lucchetto e cartello, smontare e misurare per trovare 44 guasti. Aspetto da videogioco di simulazione meccanica, con officina, trucioli, ingranaggi e suoni.">
+<meta name="description" content="Simulatore didattico 3D di manutenzione delle macchine utensili: trapano a colonna, tornio, fresatrice e rettificatrice.">
 <link rel="stylesheet" href="css/styles.css">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
@@ -23,9 +23,9 @@
     <div class="ctrl" id="ctrl">
       <div class="push"><button id="go" class="go">Marcia</button><button id="halt" class="halt">Arresto</button><button id="emg" class="emg" aria-label="Arresto di emergenza">STOP</button></div>
       <div class="cmds">
-        <label class="spd">Velocità<select id="speed"></select></label>
+        <label class="spd"><span id="spName">Velocità</span><select id="speed"></select></label>
         <label class="lev" id="levRow">Leva di avanzamento (tasto W)<input type="range" id="lev" min="0" max="100" value="0"></label>
-        <button id="pass">Fai una passata</button><button id="cool" aria-pressed="false">Refrigerante</button><button id="pedal" aria-pressed="false">Freno a pedale (S)</button><button id="fresh">Pezzo nuovo</button>
+        <button id="mag" aria-pressed="true">Magnete</button><button id="table" aria-pressed="false">Tavola</button><button id="pass">Fai una passata</button><button id="cool" aria-pressed="false">Refrigerante</button><button id="pedal" aria-pressed="false">Freno a pedale (S)</button><button id="fresh">Pezzo nuovo</button>
       </div>
       <canvas id="dials" width="560" height="260" role="img" aria-label="Contagiri e amperometro"></canvas>
       <button id="snd" aria-pressed="true">Audio</button>

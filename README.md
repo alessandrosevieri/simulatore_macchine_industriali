@@ -2,7 +2,7 @@
 
 Simulatore didattico 3D di manutenzione industriale. Si legge la segnalazione dell'operatore, si prova la macchina, la si blocca con lucchetto e cartello, si smonta, si misura e si decide che cosa riparare. Funziona nel browser, su qualsiasi sistema operativo.
 
-Macchine disponibili: trapano a colonna (10 guasti) e tornio parallelo con testa a ingranaggi (12 guasti).
+Macchine disponibili: trapano a colonna (10 guasti), tornio parallelo con testa a ingranaggi (12), fresatrice verticale a mensola (11), rettificatrice per piani con tavola idraulica (11).
 
 ## Comandi
 
@@ -18,8 +18,8 @@ W leva del trapano, S freno a pedale del tornio, A marcia o arresto. Trascina pe
 
 ## File
 
-- `js/drill.js`, `js/lathe.js`: guasti, misure, valori e comportamento delle macchine
-- `js/drill3d.js`, `js/lathe3d.js`: modelli 3D
+- `js/drill.js`, `js/lathe.js`, `js/mill.js`, `js/grinder.js`: guasti, misure, valori e comportamento delle macchine
+- `js/drill3d.js`, `js/lathe3d.js`, `js/mill3d.js`, `js/grinder3d.js`: modelli 3D
 - `js/safety.js`: blocco della macchina e decisioni
 - `js/kit3d.js`, `js/materials.js`, `js/scene3d.js`: ingranaggi, cinghie, trucioli, materiali e officina
 - `js/sound.js`, `js/sound-worklet.js`: suoni sintetizzati

@@ -4,6 +4,7 @@ export const STEPS = [[.42, 1.05, 560], [.6, .9, 930], [.8, .7, 1600], [1.0, .5,
 
 export const drill = {
   id: 'drill', name: 'Trapano a colonna', prefix: 'T', stopCost: 25,
+  ui: { speeds: STEPS.map((x, i) => `${i + 1}° gradino, ${x[2]}`), spBad: 'La cinghia si sposta solo a macchina ferma, con il carter aperto.', spOk: 'Hai aperto il carter, spostato la cinghia e richiuso.', lever: 1, btn: ['fresh'], made: 'Prima fai un foro di prova: avvia e premi la leva finché la punta attraversa il pezzo.', dials: [[3000, m => Math.round(m.rpm / 5) * 5, 'giri/min', 0], [10, m => m.amp, 'ampere', 1]] },
   faults: [
     { id: 'tr-belt', label: 'Cinghia allentata', text: 'Il mandrino gira bene a vuoto, ma si ferma appena la punta comincia a tagliare. Il motore continua a girare.', over: { dbelt: '26 mm', dslip: '58 %' }, sim: { cap: .3, slack: .32 }, snd: {}, urg: 1, hint: 'Il motore gira e il mandrino si ferma. Che cosa li collega?', why: 'La cinghia cede di 26 mm invece di 10-15: non preme abbastanza sulle pulegge e slitta quando la punta incontra il materiale.', fix: 'Allontanare il motore con la leva tendicinghia, bloccarlo e ricontrollare la freccia. Se la cinghia non si tende più, sostituirla.', q: [6, .4, []] },
     { id: 'tr-worn', label: 'Cinghia consumata e lucida', text: 'Forando si sente uno stridio e odore di gomma bruciata. La cinghia è stata tesa la settimana scorsa, ma il difetto è tornato.', over: { dcond: 'Fianchi lucidi e crepe', dslip: '41 %' }, sim: { cap: .42 }, snd: { squeal: 1 }, urg: 1, hint: 'La tensione è giusta. E i fianchi della cinghia?', why: 'La cinghia ha i fianchi lucidi e crepati: la gomma indurita non fa più presa sulle pulegge, anche se la tensione è giusta.', fix: 'Sostituire la cinghia con una dello stesso profilo e lunghezza, pulire le gole, controllare l\'allineamento e la tensione dopo le prime ore.', q: [6, .5, [['Cinghia trapezoidale', 14]]] },
@@ -31,7 +32,7 @@ export const drill = {
   before: [['occ', 'Occhiali di protezione', 1], ['sca', 'Scarpe antinfortunistiche', 1], ['cap', 'Capelli raccolti e maniche strette', 1], ['ane', 'Togliere anelli, orologio e collane', 1], ['mor', 'Pezzo bloccato in morsa', 1], ['chi', 'Chiave tolta dal portapunte', 1], ['gua', 'Tenere i guanti mentre la punta gira', 0, 'Vicino a una punta che gira i guanti si impigliano e trascinano la mano. Usali solo a macchina ferma, per pezzi con bave e trucioli.'], ['man', 'Tenere il pezzo con la mano', 0, 'Se la punta si blocca, il pezzo gira di colpo e ferisce. Va sempre in morsa.']],
   Sim: class {
     constructor(c) { Object.assign(this, { c, s: c.sim || {}, power: true, run: false, wm: 0, rpm: 0, lever: 0, hold: false, q: 0, depth: 0, load: 0, amp: 0, slip: 0, t: 0, events: [], step_: c.sim?.step ?? 0, made: false, smoke: 0, hum: 0, trip: 0, open: false, holes: 0 }); }
-    get speed() { return this.step_; } get nominal() { return STEPS[this.step_][2]; }
+    get speed() { return this.step_; } set speed(v) { this.step_ = v; } get nominal() { return STEPS[this.step_][2]; }
     start() { if (!this.power) { this.events.push('nopower'); return false; } if (this.open && !this.s.bypass) { this.events.push('guard'); return false; } this.run = true; this.trip = 0; return true; }
     stop() { this.run = false; }
     fresh() { this.depth = 0; this.made = false; this.holes++; }
