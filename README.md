@@ -10,15 +10,15 @@ W leva del trapano, S freno a pedale del tornio, A marcia o arresto. Trascina pe
 
 ## Docente e studenti
 
-Gli studenti aprono l'indirizzo normale e vedono sempre la vista studente. Il docente aggiunge `?docente` in fondo all'indirizzo: solo così compare "Area docente".
+Gli studenti aprono l'indirizzo normale e vedono sempre la vista studente. Il docente aggiunge `?docente` in fondo all'indirizzo: solo così si apre la vista docente, con in fondo "Vedi come uno studente" per l'anteprima.
 
 Regola da mantenere in ogni modifica:
 
-- senza `?docente` il pulsante non compare e si apre sempre la vista studente, anche se il browser ricorda la vista docente;
+- senza `?docente` nessun pulsante porta alla vista docente e si apre sempre la vista studente, anche se il browser ricorda la vista docente;
 - i link delle prove (`?prova=`) non contengono mai `?docente` e, se qualcuno lo aggiunge a mano, aprono comunque la vista studente;
 - nel portale della classe va messo l'indirizzo senza `?docente`. Non è una password: l'indirizzo con `?docente` non va condiviso.
 
-"Area docente", in fondo al pannello, mostra l'elenco dei casi, la modalità Verifica e il link della prova. Verifica su 100 punti: diagnosi 40, metodo 20, sicurezza 20, decisione sulla macchina 10, tempo 10. Il voto è indicativo. Non vengono raccolti dati degli studenti: i progressi restano nel browser.
+La vista docente mostra l'elenco dei casi, la modalità Verifica e il link della prova. Verifica su 100 punti: diagnosi 40, metodo 20, sicurezza 20, decisione sulla macchina 10, tempo 10. Il voto è indicativo. Non vengono raccolti dati degli studenti: i progressi restano nel browser.
 
 ## Attenzione
 

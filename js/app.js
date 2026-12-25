@@ -15,7 +15,7 @@ const $ = i => document.getElementById(i), it = (v, d = 0) => v.toFixed(d).repla
 // REGOLA: l'area docente esiste solo se l'indirizzo contiene ?docente. Mai nei link delle prove, che aprono sempre la vista studente.
 const QS = new URLSearchParams(location.search), DOC = QS.has('docente') && !QS.has('prova');
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, set(o) { try { localStorage.setItem(KEY, JSON.stringify({ ...this.get(), ...o })); } catch {} } }, saved = store.get();
-const S = { mach: MACH[saved.mach] ? saved.mach : 'drill', mode: 'guided', rate: saved.rate || 50, solved: saved.solved || [], doc: DOC && !!saved.doc, ready: {}, given: null };
+const S = { mach: MACH[saved.mach] ? saved.mach : 'drill', mode: 'guided', rate: saved.rate || 50, solved: saved.solved || [], doc: DOC, ready: {}, given: null };
 let sim, F, scene; const sound = new Sound(), D = () => MACH[S.mach], U = () => scene.u, exam = () => S.mode === 'exam', step = id => U().parts.find(p => p.id === id), locked = () => S.loto.has('try');
 const err = (n = 1) => { S.err += n; };
 
@@ -125,7 +125,7 @@ function dots() { const l = D().faults, n = l.filter(f => S.solved.includes(f.id
 /* ---------- impostazioni, docente, link ---------- */
 $('mach').innerHTML = Object.values(MACH).map(m => `<option value="${m.id}">${m.name}</option>`).join(''); $('mach').onchange = e => { S.mach = e.target.value; store.set({ mach: S.mach }); newCase(); }; $('caseSel').onchange = e => { const v = e.target.value; newCase(v); if (v) $('caseSel').value = v; }; $('newCase').onclick = () => newCase(); $('mode').onchange = e => { S.mode = e.target.value; newCase(F.id); };
 $('rate').value = S.rate; $('rate').onchange = e => { S.rate = Math.max(1, +e.target.value || 50); store.set({ rate: S.rate }); }; $('snd').onclick = e => { sound.on = !sound.on; e.target.setAttribute('aria-pressed', sound.on); e.target.textContent = sound.on ? 'Audio' : 'Audio spento'; };
-$('role').hidden = !DOC; const role = () => { document.body.classList.toggle('stu', !S.doc); $('role').textContent = S.doc ? 'Torna alla vista studente' : 'Area docente'; }; $('role').onclick = () => { if (!DOC) return; S.doc = !S.doc; store.set({ doc: S.doc }); if (!S.doc && S.mode === 'exam') { S.mode = 'guided'; $('mode').value = 'guided'; newCase(); } role(); };
+$('role').hidden = !DOC; const role = () => { document.body.classList.toggle('stu', !S.doc); $('role').textContent = S.doc ? 'Vedi come uno studente' : 'Torna alla vista docente'; }; $('role').onclick = () => { if (!DOC) return; S.doc = !S.doc; store.set({ doc: S.doc }); if (!S.doc && S.mode === 'exam') { S.mode = 'guided'; $('mode').value = 'guided'; newCase(); } role(); };
 const copy = async (t, b, el) => { try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = 'Copiato'; setTimeout(() => b.textContent = o, 1800); } catch { if (el) { el.hidden = false; el.textContent = t; } } };
 $('mkLink').onclick = e => { const i = D().faults.findIndex(f => f.id === F.id), code = btoa(`${S.mach}|${i}|${Math.random().toString(36).slice(2, 7)}`).replace(/=+$/, '').split('').reverse().join(''), u = location.origin + location.pathname + '?prova=' + code; copy(u, e.target, $('linkTxt')); $('linkTxt').hidden = false; $('linkTxt').textContent = u; };
 if (/claude/.test(location.hostname) || window.top !== window) $('mkLink').remove();                    // nell'anteprima il link della prova non funzionerebbe
