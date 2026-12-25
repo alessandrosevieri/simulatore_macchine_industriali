@@ -15,10 +15,14 @@ Gli studenti aprono l'indirizzo normale e vedono sempre la vista studente. Il do
 Regola da mantenere in ogni modifica:
 
 - senza `?docente` nessun pulsante porta alla vista docente e si apre sempre la vista studente, anche se il browser ricorda la vista docente;
-- i link delle prove (`?prova=`) non contengono mai `?docente` e, se qualcuno lo aggiunge a mano, aprono comunque la vista studente;
+- i link delle prove (`?prova=`) e delle lezioni (`?lezione=`) non contengono mai `?docente` e, se qualcuno lo aggiunge a mano, aprono comunque la vista studente;
 - nel portale della classe va messo l'indirizzo senza `?docente`. Non è una password: l'indirizzo con `?docente` non va condiviso.
 
 La vista docente mostra l'elenco dei casi, la modalità Verifica e il link della prova. Verifica su 100 punti: diagnosi 40, metodo 20, sicurezza 20, decisione sulla macchina 10, tempo 10. Il voto è indicativo. Non vengono raccolti dati degli studenti: i progressi restano nel browser.
+
+## Lezioni
+
+In Modalità si sceglie "Lezioni": 79 esperienze guidate in 8 argomenti e tre livelli, su sicurezza, le sei macchine e i confronti tra macchine. Lo studente prepara la macchina, prova, risponde, cambia una cosa sola e conclude; la conclusione compare solo dopo le risposte. Aggiungendo `?lezione=12` all'indirizzo si apre subito quella lezione, sempre nella vista studente. Le risposte restano nel browser solo finché la scheda è aperta: si stampano o si copiano.
 
 ## Attenzione
 
@@ -32,6 +36,7 @@ La vista docente mostra l'elenco dei casi, la modalità Verifica e il link della
 - `js/safety.js`: blocco della macchina e decisioni
 - `js/kit3d.js`, `js/materials.js`, `js/scene3d.js`: ingranaggi, cinghie, trucioli, materiali e officina
 - `js/sound.js`, `js/sound-worklet.js`: suoni sintetizzati
+- `js/lezioni.js`: testi e prove delle lezioni, da correggere qui. `js/lezioni-prove.js`: grandezze e prove automatiche. `js/lezioni-ui.js`: pagina delle lezioni
 - `js/app.js`: interfaccia e punteggio
 - `js/vendor/`: Three.js r170, licenza MIT
 
