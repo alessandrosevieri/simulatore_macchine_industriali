@@ -22,7 +22,17 @@ La vista docente mostra l'elenco dei casi, la modalità Verifica e il link della
 
 ## Lezioni
 
-In Modalità si sceglie "Lezioni": 79 esperienze guidate in 8 argomenti e tre livelli, su sicurezza, le sei macchine e i confronti tra macchine. Lo studente prepara la macchina, prova, risponde, cambia una cosa sola e conclude; la conclusione compare solo dopo le risposte. Aggiungendo `?lezione=12` all'indirizzo si apre subito quella lezione, sempre nella vista studente. Le risposte restano nel browser solo finché la scheda è aperta: si stampano o si copiano.
+In Modalità si sceglie "Lezioni": 79 esperienze guidate in 8 argomenti e tre livelli, su sicurezza, le sei macchine e i confronti tra macchine. Aggiungendo `?lezione=12` all'indirizzo si apre subito quella lezione, sempre nella vista studente.
+
+Ogni lezione segue cinque fasi sempre visibili: Capisci, Prepara, Osserva, Cambia, Concludi. Comincia con una spiegazione (che cosa si ha davanti, che cosa si vuole capire, che cosa fare, a che cosa serve) e finisce con che cosa è successo, che cosa si è fatto e perché, i pericoli reali e l'errore da evitare. In ogni momento lampeggia un solo comando; "Fallo per me" lo esegue. Le misure vengono preparate passo per passo e raccontate, senza tasti da tenere premuti. Le prove si possono fermare e rifare e, nelle lezioni con una prova o una lettura, alla fine c'è la prova libera.
+
+La scheda dello studente si compila da sola: previsioni, prove, valori, prove rifatte, aiuti, risposte e diario delle scelte. Resta nel browser finché la scheda è aperta; si stampa, si copia o si salva come file. In vista docente, in fondo all'elenco delle lezioni, "Confronta le schede" legge i file salvati e li mette a confronto, senza inviarli da nessuna parte.
+
+File: `js/lezioni.js` testi e prove; `js/lezioni-guida.js` spiegazioni, pericoli ed errori da evitare (una riga per lezione); `js/lezioni-prove.js` grandezze e prove automatiche; `js/lezioni-comandi.js` collegamento con il simulatore; `js/lezioni-ui.js` e `js/lezioni-scheda.js` percorso e scheda, identici nei due simulatori: una modifica va copiata nell'altro.
+
+## Segnalazioni
+
+Il pulsante "Segnala un problema" è sempre visibile in fondo al pannello. Le segnalazioni finiscono in due cartelle, fuori e durante il compito, che il docente apre dallo stesso pulsante con `?docente`. Restano nel browser: si consegnano copiando il testo, oppure partono da sole se in `js/raccolta.js` c'è il link precompilato di un modulo Google.
 
 ## Attenzione
 
@@ -36,7 +46,6 @@ In Modalità si sceglie "Lezioni": 79 esperienze guidate in 8 argomenti e tre li
 - `js/safety.js`: blocco della macchina e decisioni
 - `js/kit3d.js`, `js/materials.js`, `js/scene3d.js`: ingranaggi, cinghie, trucioli, materiali e officina
 - `js/sound.js`, `js/sound-worklet.js`: suoni sintetizzati
-- `js/lezioni.js`: testi e prove delle lezioni, da correggere qui. `js/lezioni-prove.js`: grandezze e prove automatiche. `js/lezioni-ui.js`: pagina delle lezioni
 - `js/app.js`: interfaccia e punteggio
 - `js/vendor/`: Three.js r170, licenza MIT
 

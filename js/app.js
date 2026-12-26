@@ -11,6 +11,7 @@ import { LOTO, BEFORE, URG, URGWHY } from './safety.js';
 import { Scene3D } from './scene3d.js';
 import { Sound } from './sound.js';
 import { creaLezioni } from './lezioni-ui.js';
+import { creaSegnalazioni } from './segnalazioni.js';
 
 const $ = i => document.getElementById(i), it = (v, d = 0) => v.toFixed(d).replace('.', ','), KEY = 'officina_v1', MACH = { drill, lathe, mill, grinder, pneu, hydr }, SCH = { pneu: pneuSchema, hydr: hydrSchema }, LT = i => ({ ...LOTO.find(x => x.id === i), ...D().loto?.[i] });
 // REGOLA: l'area docente esiste solo se l'indirizzo contiene ?docente. Mai nei link delle prove e delle lezioni, che aprono sempre la vista studente.
@@ -18,7 +19,7 @@ const QS = new URLSearchParams(location.search), DOC = QS.has('docente') && !QS.
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, set(o) { try { localStorage.setItem(KEY, JSON.stringify({ ...this.get(), ...o })); } catch {} } }, saved = store.get();
 const S = { mach: MACH[saved.mach] ? saved.mach : 'drill', mode: 'guided', rate: saved.rate || 50, solved: saved.solved || [], doc: DOC, ready: {}, given: null };
 let sim, F, scene; const sound = new Sound(), D = () => MACH[S.mach], U = () => scene.u, exam = () => S.mode === 'exam', LEZ = () => S.mode === 'lez', step = id => U().parts.find(p => p.id === id), locked = () => S.loto.has('try');
-const err = (n = 1) => { S.err += n; };
+const err = (n = 1) => { S.err += n; if (LEZ()) lez.errore(); };
 
 /* ---------- caso ---------- */
 const isBad = id => !!F.over[id];
@@ -126,11 +127,10 @@ function dots() { const l = D().faults, n = l.filter(f => S.solved.includes(f.id
 /* ---------- impostazioni, docente, link ---------- */
 $('mach').innerHTML = Object.values(MACH).map(m => `<option value="${m.id}">${m.name}</option>`).join(''); $('mach').onchange = e => { S.mach = e.target.value; store.set({ mach: S.mach }); newCase(); }; $('caseSel').onchange = e => { const v = e.target.value; newCase(v); if (v) $('caseSel').value = v; }; $('newCase').onclick = () => newCase(); $('mode').onchange = e => { const da = LEZ(); S.mode = e.target.value; if (LEZ()) { lez.chiudi(); lez.disegna(true); attesaLez(); } else newCase(da || F.id === 'sano' ? undefined : F.id); };
 $('rate').value = S.rate; $('rate').onchange = e => { S.rate = Math.max(1, +e.target.value || 50); store.set({ rate: S.rate }); }; $('snd').onclick = e => { sound.on = !sound.on; e.target.setAttribute('aria-pressed', sound.on); e.target.textContent = sound.on ? 'Audio' : 'Audio spento'; };
-$('role').hidden = !DOC; const role = () => { $('mode').querySelector('[value=exam]').hidden = $('mode').querySelector('[value=exam]').disabled = !S.doc; if (LEZ()) lez.disegna(); document.body.classList.toggle('stu', !S.doc); $('role').textContent = S.doc ? 'Vedi come uno studente' : 'Torna alla vista docente'; }; $('role').onclick = () => { if (!DOC) return; S.doc = !S.doc; store.set({ doc: S.doc }); if (!S.doc && S.mode === 'exam') { S.mode = 'guided'; $('mode').value = 'guided'; newCase(); } role(); };
+$('role').hidden = !DOC; const role = () => { $('mode').querySelector('[value=exam]').hidden = $('mode').querySelector('[value=exam]').disabled = !S.doc; if (LEZ()) lez.disegna(); document.body.classList.toggle('stu', !S.doc); $('role').textContent = S.doc ? 'Vedi come uno studente' : 'Torna alla vista docente'; queueMicrotask(() => segna.conta()); }; $('role').onclick = () => { if (!DOC) return; S.doc = !S.doc; store.set({ doc: S.doc }); if (!S.doc && S.mode === 'exam') { S.mode = 'guided'; $('mode').value = 'guided'; newCase(); } role(); };
 const copy = async (t, b, el) => { try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = 'Copiato'; setTimeout(() => b.textContent = o, 1800); } catch { if (el) { el.hidden = false; el.textContent = t; } } };
 $('mkLink').onclick = e => { const i = D().faults.findIndex(f => f.id === F.id), code = btoa(`${S.mach}|${i}|${Math.random().toString(36).slice(2, 7)}`).replace(/=+$/, '').split('').reverse().join(''), u = location.origin + location.pathname + '?prova=' + code; copy(u, e.target, $('linkTxt')); $('linkTxt').hidden = false; $('linkTxt').textContent = u; };
 if (/claude/.test(location.hostname) || window.top !== window) $('mkLink').remove();                    // nell'anteprima il link della prova non funzionerebbe
-$('bug').onclick = () => $('bugBox').hidden = !$('bugBox').hidden; $('bugOk').onclick = e => copy(`Problema: ${$('bugTxt').value}\nMacchina: ${D().name}, caso ${D().prefix}${D().faults.findIndex(f => f.id === F.id) + 1}\nRilievi: ${Object.values(S.reads).map(r => D().reads[r.id].n + ' ' + r.value).join('; ') || '-'}\nBrowser: ${navigator.userAgent}`, e.target);
 
 /* ---------- lezioni ---------- */
 function mettiMacchina(a, titolo) {            // porta in officina la macchina chiesta dalla lezione, a posto o con il guasto indicato
@@ -146,7 +146,25 @@ const lez = creaLezioni({
   nomeVel: (m = S.mach) => MACH[m].ui.spName || 'Velocità', vel: (i, m = S.mach) => MACH[m].ui.speeds[i], velFerma: () => !D().ui.spLive, mettiVel(i) { if (+sim.speed === i) return; if (!D().ui.spLive) { sim.stop(); sim.wm = 0; } sim.speed = i; ctl(); },
   marcia() { S.ready[S.mach] = true; drawReady(); allOn(); if (S.loto.size) unlock(); if (sim.emg) $('emg').click(); if (!sim.run) start(); if (!['pneu'].includes(S.mach)) sim.wm = Math.max(sim.wm, sim.s.phase ? 0 : 1); }, arresto() { sim.stop(); sim.wm = 0; ctl(); }, aRegime: () => S.mach === 'pneu' || sim.wm > .99, fermo: () => S.mach === 'pneu' || sim.wm < .02,
   mano: { stop: () => { sim.stop(); ctl(); }, freno: v => { sim.pedal = v; ctl(); }, tavola: v => { sim.table = v; ctl(); }, discesa: v => { auto = v; }, emergenza: () => { sim.emg = true; (sim.halt || sim.stop).call(sim); ctl(); }, sblocca: () => { sim.emg = false; ctl(); } },
-  link(n) { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('lezione', n); return u.href; }
+  link(n) { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('lezione', n); return u.href; },
+  prontezza: () => !!S.ready[S.mach], faiProntezza() { S.ready[S.mach] = true; drawReady(); }, segnala: () => { if ($('segBox').hidden) $('segna').click(); }, titolo: t => { $('caseText').textContent = t || 'Scegli una lezione dal riquadro a destra.'; },
+  // la misura si fa davvero: il programma preme al posto dello studente i pulsanti che i messaggi propongono, e racconta ogni passaggio
+  inizioMisura(m) { S.tool = D().reads[m].tool; drawTools(); marks(); },
+  guidaMisura(m) {
+    if (queue.length) return {}; const r = D().reads[m], h = $('hint'); if (r.mode === 'loto' && !locked()) { sim.emg && $('emg').click(); if (sim.run) { stop(); return { testo: 'Fermo la macchina.' }; } if (sim.wm > .02) return { testo: 'Aspetto che tutto sia fermo.' }; const p = LOTO.find(x => !S.loto.has(x.id)); lotoStep(p.id); return { testo: `Blocco la macchina: ${low1((D().loto?.[p.id]?.name) || p.name)}.` }; }
+    if (r.mode !== 'loto' && S.loto.size) { release(); return { testo: 'Tolgo il blocco: questa misura si fa con la macchina in servizio.' }; }
+    if (r.mode === 'brake' && sim.run && !sim.lastStop) { if (sim.wm < .97) return { testo: 'Aspetto che il mandrino arrivi a regime.' }; sim.pedal = true; ctl(); return { testo: 'Premo il freno a pedale e cronometro.' }; }
+    if (r.mode === 'made' && !sim.made && sim.run) { if (sim.wm < .95) return { testo: 'Aspetto che arrivi a regime.' }; if (D().ui.lever) { auto = 2; if (sim.depth > .3 && !sim.hold) sim.fresh(); return { testo: 'Lavoro un pezzo di prova.' }; } if (!sim.pass) { if (sim.mag !== undefined) sim.mag = true; sim.startPass(); } return { testo: 'Lavoro un pezzo di prova.' }; }
+    const e0 = S.err, d0 = lez.aperta()?.errori; if (!S.ready[S.mach]) S.ready[S.mach] = true, drawReady(); h.hidden = true; measure(m); S.err = e0; const z = lez.aperta(); if (z && z.errori !== d0) { z.errori = d0; z.diario.pop(); }
+    if (S.reads[m]) { if (sim.pedal) { sim.pedal = false; ctl(); } return { fatto: true }; } if (h.hidden) return {}; const t = h.firstElementChild.textContent, b = h.lastElementChild; let f = ''; if (!b.hidden) { f = ` Fatto: ${low1(b.textContent)}.`; b.click(); } return { testo: t.replace(/^Non avvicinare mai mani o strumenti a un organo in movimento\. Prima ferma la macchina\./, 'Fermo la macchina: non si misura mai vicino a qualcosa che gira.') + f };
+  }
+});
+const low1 = t => t[0].toLowerCase() + t.slice(1);
+
+/* ---------- segnalazioni: due cartelle, dentro e fuori dal compito ---------- */
+const segna = creaSegnalazioni({
+  copia: (t, b) => copy(t, b), docente: () => S.doc, inStanza: () => false, stanza: () => '', manda() {}, compito: () => !S.doc && (exam() || document.body.classList.contains('given')),
+  dove() { const z = LEZ() && lez.aperta(), prova = !S.doc && exam(), i = D().faults.findIndex(f => f.id === F.id) + 1; return { Dove: D().name, Modalità: z ? 'Lezioni' : exam() ? 'Verifica' : 'Guidata', ...(z ? { Lezione: `${z.L.n}. ${z.L.titolo}, prova ${Math.min(z.k + 1, z.L.passi.length)}, ${z.fase}` } : prova || !i ? {} : { Caso: D().prefix + i }), Segnalazione_operatore: F.text || '', Misure: Object.values(S.reads).map(r => D().reads[r.id].n + ' ' + r.value).join('; ') || 'nessuna', Comandi: `${sim.run ? 'in moto' : 'ferma'}, ${D().ui.speeds[sim.speed]}`, Blocco: locked() ? 'sì' : 'no', Smontati: [...U().off].map(x => step(x)?.name).join(', ') || 'nessuno', Schermo: `${innerWidth}x${innerHeight}`, Browser: navigator.userAgent }; }
 });
 
 /* ---------- informazioni sui pezzi ---------- */
@@ -155,14 +173,16 @@ cv.addEventListener('click', e => { if (!down || Math.hypot(e.clientX - down[0],
 
 /* ---------- quadranti e ciclo ---------- */
 const CX = $('dials').getContext('2d'); function gauge(x, max, v, n, u, d = 0) { const c = CX, R = 116; c.save(); c.translate(x, 130); c.fillStyle = '#20262a'; c.beginPath(); c.arc(0, 0, R + 8, 0, 7); c.fill(); c.fillStyle = '#f4f3ea'; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill(); c.strokeStyle = c.fillStyle = '#1d2224'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i <= 20; i++) { const a = (-220 + i * 13) * Math.PI / 180; c.lineWidth = i % 5 ? 2 : 5; c.beginPath(); c.moveTo(Math.cos(a) * 104, Math.sin(a) * 104); c.lineTo(Math.cos(a) * (i % 5 ? 94 : 86), Math.sin(a) * (i % 5 ? 94 : 86)); c.stroke(); if (!(i % 5)) { c.font = '600 19px Arial'; c.fillText(it(max * i / 20, 0), Math.cos(a) * 64, Math.sin(a) * 64); } } c.font = '15px Arial'; c.fillText(u, 0, 56); c.font = '700 24px Arial'; c.fillText(it(v, d), 0, 82); const a = (-220 + Math.min(1.02, v / max) * 260) * Math.PI / 180; c.strokeStyle = '#c42b1f'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-Math.cos(a) * 16, -Math.sin(a) * 16); c.lineTo(Math.cos(a) * 90, Math.sin(a) * 90); c.stroke(); c.fillStyle = '#222'; c.beginPath(); c.arc(0, 0, 10, 0, 7); c.fill(); c.restore(); }
+// comandi che andrebbero tenuti premuti: li tiene chi guarda o il programma
+function leve(dt) { if (D().ui.hold) { if (auto > 0) auto -= dt; sim.cmd = sim.run ? (K.w || HB.down || auto > 0 ? 1 : K.s || HB.up || auto < 0 ? -1 : 0) : 0; if (!sim.run) auto = 0; } else if (D().ui.lever) { if (auto > 0) { auto -= dt; sim.hold = true; sim.lever = .78; if (auto <= 0) sim.hold = false; } if (K.w) { sim.hold = true; sim.lever = Math.min(1, sim.lever + dt * .7); } if (document.activeElement !== $('lev') || !sim.hold) $('lev').value = sim.lever * 100; } else if (K.s) ped(true); }
 let last = 0, slow = 0, ut = 0; function loop(t) {
   requestAnimationFrame(loop);
-  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (D().ui.hold) { if (auto > 0) auto -= dt; sim.cmd = sim.run ? (K.w || HB.down || auto > 0 ? 1 : K.s || HB.up || auto < 0 ? -1 : 0) : 0; if (!sim.run) auto = 0; } else if (D().ui.lever) { if (auto > 0) { auto -= dt; sim.hold = true; sim.lever = .78; if (auto <= 0) sim.hold = false; } if (K.w) { sim.hold = true; sim.lever = Math.min(1, sim.lever + dt * .7); } if (document.activeElement !== $('lev') || !sim.hold) $('lev').value = sim.lever * 100; } else if (K.s) ped(true);
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; leve(dt);
   sim.step(dt); events(); if (LEZ()) lez.tick(dt); scene.update(sim, dt); sound.update(sim); for (const [b, id] of ml) { const q = scene.project(U().pts[id]); b.style.transform = `translate(${q.x}px,${q.y}px)`; b.style.visibility = q.ok ? 'visible' : 'hidden'; }
   if ((ut += dt) > .1) { ut = 0; if (!$('t-schema').hidden) SCH[S.mach]?.update($('t-schema'), sim); U().soap = S.tool === 'soap'; CX.clearRect(0, 0, 560, 260); D().ui.dials.forEach(([mx, f, u, d], i) => gauge(134 + i * 292, mx, f(sim) || 0, '', u, d)); const w = [sim.run, sim.wm > .02, !!sim.emg, D().ui.note?.(sim)].join(); if ($('state').dataset.w !== w) { $('state').dataset.w = w; ctl(); } if (!S.over) { const s = Math.floor((Date.now() - S.t0) / 1000); $('timer').textContent = `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; $('timer').className = s > 900 ? 'late' : ''; } }
   if (dt > .045 && t > 6000) { if (++slow > 60 && scene.ratio > .8) { slow = 0; scene.ratio = Math.max(.75, scene.ratio - .3); scene.resize(); } } else slow = Math.max(0, slow - 1);
 }
 try {
   scene = new Scene3D(cv); const g = new URLSearchParams(location.search).get('prova'); let id; if (g) try { const [m, i] = atob(g.split('').reverse().join('')).split('|'); if (MACH[m]?.faults[+i]) { S.mach = m; S.mode = 'exam'; S.doc = false; id = MACH[m].faults[+i].id; document.body.classList.add('given'); } } catch {} if (!g && QS.has('lezione')) S.mode = 'lez'; $('mode').value = S.mode; role(); if (innerWidth > 1080) $('strip').open = true; newCase(id); if (LEZ() && !lez.apri(QS.get('lezione'))) { lez.disegna(true); attesaLez(); } $('load').hidden = true; requestAnimationFrame(loop);
-  if (new URLSearchParams(location.search).has('test')) window.off = { S, scene, MACH, newCase, measure, start, stop, get sim() { return sim; }, get F() { return F; }, allOn, setOff, lotoStep, lez, ctx: () => ({ auto }), avanti(dt) { if (D().ui.hold) sim.cmd = sim.run ? (auto > 0 ? 1 : auto < 0 ? -1 : 0) : 0; sim.step(dt); events(); if (LEZ()) lez.tick(dt); }, flushQ() { while (queue.length) setOff(...queue.shift()); }, set auto(v) { auto = v; } };
+  if (new URLSearchParams(location.search).has('test')) window.off = { S, scene, MACH, newCase, measure, start, stop, get sim() { return sim; }, get F() { return F; }, allOn, setOff, lotoStep, lez, ctx: () => ({ auto }), avanti(dt) { leve(dt); sim.step(dt); events(); if (LEZ()) lez.tick(dt); }, flushQ() { while (queue.length) setOff(...queue.shift()); }, set auto(v) { auto = v; } };
 } catch (e) { console.error(e); $('load').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome, Edge, Firefox o Safari aggiornati.'; }
