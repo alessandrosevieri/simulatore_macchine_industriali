@@ -22,6 +22,15 @@ La scheda dello studente si compila da sola: previsioni, prove, valori, prove ri
 
 File: `js/lezioni.js` testi e prove; `js/lezioni-guida.js` spiegazioni, pericoli ed errori da evitare (una riga per lezione); `js/lezioni-prove.js` grandezze e prove automatiche; `js/lezioni-comandi.js` collegamento con il simulatore; `js/lezioni-ui.js` e `js/lezioni-scheda.js` percorso e scheda, identici nei due simulatori: una modifica va copiata nell'altro.
 
+## Consegna dei risultati
+
+Quando una prova aperta con un link finisce, sotto il punteggio compare "Consegna al docente". Il programma è il modulo comune `https://alessandrosevieri.github.io/consegna.js`, importato da quell'indirizzo: non va copiato qui.
+
+- `js/verifica.js` (identico nei due simulatori) lo carica, completa i link delle prove e, se il modulo non arriva, lascia il punteggio e un pulsante per riprovare. Lezioni, allenamento non lo usano.
+- Il parametro `consegna` dell'indirizzo non va tolto. Se manca, il pannello chiede l'email del docente.
+- Ricaricando la pagina si ritrovano lo stesso caso, lo stesso orario di inizio e, a prova finita, la scheda già fatta. Aprendo di nuovo il link in un'altra scheda si può ricominciare: il risultato dice quante volte la prova è stata aperta e se era già stata conclusa su quel dispositivo.
+- Le segnalazioni non contengono mai l'email del docente o il parametro `consegna`.
+
 ## Segnalazioni
 
 Il pulsante "Segnala un problema" è sempre visibile, anche durante una prova: non toglie punti e non interrompe il lavoro. Ogni segnalazione parte da sola verso il foglio Google di chi cura il simulatore, scheda Lezioni oppure Verifiche.

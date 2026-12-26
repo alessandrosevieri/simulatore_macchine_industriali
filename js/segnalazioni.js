@@ -4,6 +4,8 @@
 import { APP, FOGLIO, VERSIONE, MEMORIA } from './foglio.js';
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), MAX = 700;
 export const TIPI = ['Un dato o un risultato mi sembra sbagliato', 'Qualcosa non funziona', 'Un testo non si capisce', 'Ho una proposta'];
+/** l'email del docente e l'indirizzo dove arrivano i risultati non devono mai finire in una segnalazione */
+export const senzaRecapiti = t => String(t ?? '').replace(/consegna(=|%3D)[\w%-]*/gi, '').replace(/[^\s@<>()"',;:?&=]+(@|%40)[^\s@<>()"',;:?&=]+\.[a-z]{2,}/gi, '(email tolta)');
 const CAMPI = { testo: MAX, caso: 90, dove: 400, parametri: 1200, valori: 1500, scelte: 2000, quando: 20, versione: 20, schermo: 20 };
 /** codice del caso: uguale per tutte le segnalazioni nate nello stesso punto */
 export const sigla = (...p) => p.filter(Boolean).map(x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toUpperCase()).join('-').slice(0, 90);
@@ -12,14 +14,14 @@ export const impronta = t => { let h = 2166136261; for (const c of String(t)) h 
 export const righe = o => Object.entries(o).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}: ${v}`).join('\n');
 
 /** ultime scelte: si annotano i pulsanti premuti e le voci scelte, mai quello che si scrive nelle caselle */
-const passi = [], CHIUSI = '#segBox,#segna,#role,.ch-over', ora = d => d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const passi = [], CHIUSI = '#segBox,#segna,#role,.cns,.ch-over', ora = d => d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const annota = t => { t = t.replace(/\s+/g, ' ').trim().slice(0, 70); if (!t) return; if (passi.length && passi.at(-1)[1] === t) passi.at(-1)[2]++; else passi.push([ora(new Date()), t, 1]); if (passi.length > 20) passi.shift(); };
 addEventListener('click', e => { const b = e.target.closest?.('button,summary'); if (b && !b.closest(CHIUSI)) annota(b.getAttribute('aria-label') || b.title || b.textContent); }, true);
 addEventListener('change', e => { const s = e.target; if (s.closest?.(CHIUSI)) return; if (s.tagName === 'SELECT') annota(`Scelto: ${s.selectedOptions[0]?.textContent || ''}`); else if (s.type === 'range') annota(`${(s.closest('label')?.textContent || s.getAttribute('aria-label') || s.id).trim().slice(0, 40)}: ${s.value}`); }, true);
 
 export function creaSegnalazioni(c) {
   let mem = null, corsa = null, foto = null, bozza = {};
-  const buona = r => r && typeof r === 'object' && /^[a-z0-9]{12}$/.test(r.id) && TIPI.includes(r.tipo), taglia = r => { const o = { id: r.id, tipo: r.tipo, verifica: !!r.verifica, chi: r.chi === 'docente' ? 'docente' : 'studente' }; for (const [k, n] of Object.entries(CAMPI)) o[k] = String(r[k] ?? '').slice(0, n); return o; };
+  const buona = r => r && typeof r === 'object' && /^[a-z0-9]{12}$/.test(r.id) && TIPI.includes(r.tipo), taglia = r => { const o = { id: r.id, tipo: r.tipo, verifica: !!r.verifica, chi: r.chi === 'docente' ? 'docente' : 'studente' }; for (const [k, n] of Object.entries(CAMPI)) o[k] = senzaRecapiti(r[k]).slice(0, n); return o; };
   const ferme = () => { if (mem) return mem; try { const v = JSON.parse(localStorage.getItem(MEMORIA)); return Array.isArray(v) ? v.filter(buona).map(taglia) : []; } catch { return []; } };
   const scrivi = L => { try { localStorage.setItem(MEMORIA, JSON.stringify(L.slice(-200))); mem = null; } catch { mem = L; } conta(); };
   const nuovoId = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => 'abcdefghjkmnpqrstuvwxyz234567890'[b % 32]).join('');
@@ -30,7 +32,7 @@ export function creaSegnalazioni(c) {
   const conta = () => { const n = ferme().length; $('segna').innerHTML = `Segnala un problema${n ? ` <small>(${n} da inviare)</small>` : ''}`; };
   const parte = r => `<details><summary>Che cosa parte insieme al testo</summary><dl>${[['Codice del caso', r.caso], ['Dove', r.dove], ['Parametri', r.parametri], ['Valori', r.valori], ['Ultime scelte', r.scelte], ['Versione e schermo', `${r.versione}, ${r.schermo}`]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v || 'niente')}</dd>`).join('')}</dl></details>`;
   function apri() {
-    let p, ver = false; try { p = c.punto(); ver = c.verifica(); } catch { p = { caso: 'SITO-NON-PARTITO', dove: { Pagina: 'il simulatore non è partito', Avviso: $('load')?.textContent.trim() }, parametri: { Browser: navigator.userAgent }, valori: {} }; } foto = { verifica: ver, chi: c.docente() ? 'docente' : 'studente', caso: p.caso, dove: righe(p.dove), parametri: righe(p.parametri), valori: righe(p.valori), scelte: [...(p.scelte || []), ...(p.scelte?.length ? ['Ultimi comandi:'] : []), ...passi.map(([o, t, n]) => `${o} ${t}${n > 1 ? ` (${n} volte)` : ''}`)].join('\n'), versione: VERSIONE, schermo: `${innerWidth} x ${innerHeight}` }; const n = ferme().length;
+    let p, ver = false; try { p = c.punto(); ver = c.verifica(); } catch { p = { caso: 'SITO-NON-PARTITO', dove: { Pagina: 'il simulatore non è partito', Avviso: $('load')?.textContent.trim() }, parametri: { Browser: navigator.userAgent }, valori: {} }; } foto = { verifica: ver, chi: c.docente() ? 'docente' : 'studente', caso: p.caso, dove: righe(p.dove), parametri: righe(p.parametri), valori: righe(p.valori), scelte: [...(p.scelte || []), ...(p.scelte?.length ? ['Ultimi comandi:'] : []), ...passi.map(([o, t, n]) => `${o} ${t}${n > 1 ? ` (${n} volte)` : ''}`)].join('\n'), versione: VERSIONE, schermo: `${innerWidth} x ${innerHeight}` }; for (const k of ['dove', 'parametri', 'valori', 'scelte']) foto[k] = senzaRecapiti(foto[k]); const n = ferme().length;
     mostra(`<h2 id="segTit">Segnala un problema</h2><p>${foto.verifica ? 'Arriva da sola al docente. <b>Non toglie punti</b> e la prova resta com\'è. Il tempo continua a scorrere.' : 'Arriva da sola al docente. Il lavoro resta com\'è: dopo riprendi da qui.'}</p><label>Di che cosa si tratta?<select id="segT">${TIPI.map((t, i) => `<option value="${i}"${+bozza.tipo === i ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Che cosa vedi e che cosa ti aspettavi?<textarea id="segX" rows="4" maxlength="${MAX}">${esc(bozza.testo || '')}</textarea></label><p>Non scrivere nomi.</p><p role="alert" id="segErr"></p><button class="main" data-s="invia">Invia la segnalazione</button>${n ? `<button data-s="elenco">Non ancora arrivate: ${n}</button>` : ''}<button data-s="chiudi">Chiudi</button>${parte(foto)}`); $('segX').focus();
   }
   const attesa = () => { mostra('<h2 id="segTit">Invio in corso…</h2><p role="status">Bastano pochi secondi. Se chiudi, parte lo stesso.</p><button data-s="chiudi">Chiudi</button>'); box.querySelector('button').focus(); };

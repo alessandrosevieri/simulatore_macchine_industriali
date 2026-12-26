@@ -89,3 +89,5 @@ progress{width:100%;height:12px;accent-color:var(--act)}#t-lez input:not([type])
 .side{height:calc(100% - 56px)}#segna{right:0!important;bottom:0!important;width:390px;height:56px;padding:0!important;border-radius:0!important;box-shadow:none!important;background:var(--panel)!important;border:0!important;border-top:1px solid var(--line)!important;font-size:15px!important;font-weight:650;color:var(--act)!important}#segna::before{content:"";position:absolute;inset:8px 14px;border:2px solid var(--act);border-radius:8px;pointer-events:none}#segna:hover{background:var(--raise)!important}#segna.qui{z-index:41;position:fixed!important}.side{padding-bottom:20px!important}
 @media(max-width:1180px){#segna{width:340px}}@media(max-width:820px){.side{height:auto;padding-bottom:76px!important}#segna{width:100%}}
 @media(max-width:820px){.fasi li{font-size:11px}}
+/* consegna del risultato e avviso accanto al link */
+#cns:empty{display:none}#cns .cns{margin:12px 0}#linkTxt{overflow-wrap:anywhere}#consTxt:empty{display:none}
