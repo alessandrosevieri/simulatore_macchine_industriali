@@ -11,7 +11,8 @@ import { LOTO, BEFORE, URG, URGWHY } from './safety.js';
 import { Scene3D } from './scene3d.js';
 import { Sound } from './sound.js';
 import { creaLezioni } from './lezioni-ui.js';
-import { creaSegnalazioni } from './segnalazioni.js';
+import { creaSegnalazioni, sigla, impronta } from './segnalazioni.js';
+import { LEZ as SIGLE_LEZ, SIM as SIGLE_SIM } from './foglio.js';
 
 const $ = i => document.getElementById(i), it = (v, d = 0) => v.toFixed(d).replace('.', ','), KEY = 'officina_v1', MACH = { drill, lathe, mill, grinder, pneu, hydr }, SCH = { pneu: pneuSchema, hydr: hydrSchema }, LT = i => ({ ...LOTO.find(x => x.id === i), ...D().loto?.[i] });
 // REGOLA: l'area docente esiste solo se l'indirizzo contiene ?docente. Mai nei link delle prove e delle lezioni, che aprono sempre la vista studente.
@@ -127,7 +128,7 @@ function dots() { const l = D().faults, n = l.filter(f => S.solved.includes(f.id
 /* ---------- impostazioni, docente, link ---------- */
 $('mach').innerHTML = Object.values(MACH).map(m => `<option value="${m.id}">${m.name}</option>`).join(''); $('mach').onchange = e => { S.mach = e.target.value; store.set({ mach: S.mach }); newCase(); }; $('caseSel').onchange = e => { const v = e.target.value; newCase(v); if (v) $('caseSel').value = v; }; $('newCase').onclick = () => newCase(); $('mode').onchange = e => { const da = LEZ(); S.mode = e.target.value; if (LEZ()) { lez.chiudi(); lez.disegna(true); attesaLez(); } else newCase(da || F.id === 'sano' ? undefined : F.id); };
 $('rate').value = S.rate; $('rate').onchange = e => { S.rate = Math.max(1, +e.target.value || 50); store.set({ rate: S.rate }); }; $('snd').onclick = e => { sound.on = !sound.on; e.target.setAttribute('aria-pressed', sound.on); e.target.textContent = sound.on ? 'Audio' : 'Audio spento'; };
-$('role').hidden = !DOC; const role = () => { $('mode').querySelector('[value=exam]').hidden = $('mode').querySelector('[value=exam]').disabled = !S.doc; if (LEZ()) lez.disegna(); document.body.classList.toggle('stu', !S.doc); $('role').textContent = S.doc ? 'Vedi come uno studente' : 'Torna alla vista docente'; queueMicrotask(() => segna.conta()); }; $('role').onclick = () => { if (!DOC) return; S.doc = !S.doc; store.set({ doc: S.doc }); if (!S.doc && S.mode === 'exam') { S.mode = 'guided'; $('mode').value = 'guided'; newCase(); } role(); };
+$('role').hidden = !DOC; const role = () => { $('mode').querySelector('[value=exam]').hidden = $('mode').querySelector('[value=exam]').disabled = !S.doc; if (LEZ()) lez.disegna(); document.body.classList.toggle('stu', !S.doc); $('role').textContent = S.doc ? 'Vedi come uno studente' : 'Torna alla vista docente'; }; $('role').onclick = () => { if (!DOC) return; S.doc = !S.doc; store.set({ doc: S.doc }); if (!S.doc && S.mode === 'exam') { S.mode = 'guided'; $('mode').value = 'guided'; newCase(); } role(); };
 const copy = async (t, b, el) => { try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = 'Copiato'; setTimeout(() => b.textContent = o, 1800); } catch { if (el) { el.hidden = false; el.textContent = t; } } };
 $('mkLink').onclick = e => { const i = D().faults.findIndex(f => f.id === F.id), code = btoa(`${S.mach}|${i}|${Math.random().toString(36).slice(2, 7)}`).replace(/=+$/, '').split('').reverse().join(''), u = location.origin + location.pathname + '?prova=' + code; copy(u, e.target, $('linkTxt')); $('linkTxt').hidden = false; $('linkTxt').textContent = u; };
 if (/claude/.test(location.hostname) || window.top !== window) $('mkLink').remove();                    // nell'anteprima il link della prova non funzionerebbe
@@ -147,7 +148,7 @@ const lez = creaLezioni({
   marcia() { S.ready[S.mach] = true; drawReady(); allOn(); if (S.loto.size) unlock(); if (sim.emg) $('emg').click(); if (!sim.run) start(); if (!['pneu'].includes(S.mach)) sim.wm = Math.max(sim.wm, sim.s.phase ? 0 : 1); }, arresto() { sim.stop(); sim.wm = 0; ctl(); }, aRegime: () => S.mach === 'pneu' || sim.wm > .99, fermo: () => S.mach === 'pneu' || sim.wm < .02,
   mano: { stop: () => { sim.stop(); ctl(); }, freno: v => { sim.pedal = v; ctl(); }, tavola: v => { sim.table = v; ctl(); }, discesa: v => { auto = v; }, emergenza: () => { sim.emg = true; (sim.halt || sim.stop).call(sim); ctl(); }, sblocca: () => { sim.emg = false; ctl(); } },
   link(n) { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('lezione', n); return u.href; },
-  prontezza: () => !!S.ready[S.mach], faiProntezza() { S.ready[S.mach] = true; drawReady(); }, segnala: () => { if ($('segBox').hidden) $('segna').click(); }, titolo: t => { $('caseText').textContent = t || 'Scegli una lezione dal riquadro a destra.'; },
+  prontezza: () => !!S.ready[S.mach], faiProntezza() { S.ready[S.mach] = true; drawReady(); }, segnala: () => segna.apri(), titolo: t => { $('caseText').textContent = t || 'Scegli una lezione dal riquadro a destra.'; },
   // la misura si fa davvero: il programma preme al posto dello studente i pulsanti che i messaggi propongono, e racconta ogni passaggio
   inizioMisura(m) { S.tool = D().reads[m].tool; drawTools(); marks(); },
   guidaMisura(m) {
@@ -161,10 +162,21 @@ const lez = creaLezioni({
 });
 const low1 = t => t[0].toLowerCase() + t.slice(1);
 
-/* ---------- segnalazioni: due cartelle, dentro e fuori dal compito ---------- */
+/* ---------- segnalazioni: arrivano da sole nel foglio Google, schede Lezioni e Verifiche ---------- */
+const conLink = () => document.body.classList.contains('given'), inProva = () => exam() || conLink();
 const segna = creaSegnalazioni({
-  copia: (t, b) => copy(t, b), docente: () => S.doc, inStanza: () => false, stanza: () => '', manda() {}, compito: () => !S.doc && (exam() || document.body.classList.contains('given')),
-  dove() { const z = LEZ() && lez.aperta(), prova = !S.doc && exam(), i = D().faults.findIndex(f => f.id === F.id) + 1; return { Dove: D().name, Modalità: z ? 'Lezioni' : exam() ? 'Verifica' : 'Guidata', ...(z ? { Lezione: `${z.L.n}. ${z.L.titolo}, prova ${Math.min(z.k + 1, z.L.passi.length)}, ${z.fase}` } : prova || !i ? {} : { Caso: D().prefix + i }), Segnalazione_operatore: F.text || '', Misure: Object.values(S.reads).map(r => D().reads[r.id].n + ' ' + r.value).join('; ') || 'nessuna', Comandi: `${sim.run ? 'in moto' : 'ferma'}, ${D().ui.speeds[sim.speed]}`, Blocco: locked() ? 'sì' : 'no', Smontati: [...U().off].map(x => step(x)?.name).join(', ') || 'nessuno', Schermo: `${innerWidth}x${innerHeight}`, Browser: navigator.userAgent }; }
+  copia: (t, b) => copy(t, b), docente: () => S.doc, verifica: inProva,
+  // la soluzione non compare mai: in una prova il caso ha una sigla che non dice qual è il guasto
+  punto() {
+    const z = LEZ() && lez.aperta(), prova = inProva(), i = prova || z ? 0 : D().faults.findIndex(f => f.id === F.id) + 1, M = SIGLE_SIM[S.mach], fase = z ? (z.corsa ? 'prova' : z.fase) : S.over ? 'risultato' : 'diagnosi', np = z ? Math.min(z.k + 1, z.L.passi.length) : 0, scelto = x => $(x).value ? $(x).selectedOptions[0].textContent : 'niente';
+    return {
+      caso: z ? sigla(SIGLE_LEZ[z.L.arg], 'L' + String(z.L.n).padStart(3, '0'), ['', 'facile', 'media', 'difficile'][z.L.liv], ['osserva', 'prova'].includes(fase) && 'prova' + np, fase) : LEZ() ? 'LEZIONI-ELENCO' : prova ? sigla(M, 'V' + impronta(S.mach + F.text), conLink() ? 'link' : 'verifica', fase) : sigla(M, 'G' + String(i).padStart(3, '0'), 'guidata', fase),
+      dove: { Macchina: D().name, Modalità: LEZ() ? 'Lezioni' : conLink() ? 'Prova con link' : exam() ? 'Verifica' : 'Guidata', Lezione: z ? `${z.L.n}. ${z.L.titolo}, prova ${np} di ${z.L.passi.length}, ${fase}` : undefined, Fase: LEZ() ? undefined : fase, 'Segnalazione dell\'operatore': LEZ() ? undefined : F.text },
+      parametri: { Macchina: `${sim.run ? 'in moto' : 'ferma'}, ${D().ui.speeds[sim.speed] ?? ''}${sim.emg ? ', arresto di emergenza premuto' : ''}`, Quadranti: D().ui.dials.map(([, f, u, d]) => `${it(f(sim) || 0, d || 0)} ${u}`).join(', '), 'Controlli prima di avviare': S.ready[S.mach] ? 'fatti' : 'non fatti', Bloccata: locked() ? 'sì' : 'no', Smontati: [...U().off].map(x => step(x)?.name).filter(Boolean).join(', ') || 'nessuno', Strumento: D().tools.find(t => t[0] === S.tool)?.[1] || 'nessuno', 'Tempo sul caso': $('timer').textContent },
+      valori: { Misure: Object.values(S.reads).map(r => `${D().reads[r.id].n}: ${r.value}`).join('; ') || 'nessuna', 'Diagnosi scelta': LEZ() ? undefined : scelto('diag'), 'Decisione sulla macchina': LEZ() ? undefined : scelto('urg'), Prove: z ? z.runs.map((r, k) => r && `${k + 1}) ${r._c}: ${Object.entries(r).filter(([q]) => q[0] !== '_').map(([q, v]) => `${q} ${v}`).join(', ')}`).filter(Boolean).join('; ') : undefined, Risposte: z ? Object.values(z.risposte).filter(Boolean).join(' / ') : undefined },
+      scelte: z ? z.diario.slice(-10).map(([t, x]) => `${new Date(t).toLocaleTimeString('it-IT')} ${x}`) : []
+    };
+  }
 });
 
 /* ---------- informazioni sui pezzi ---------- */

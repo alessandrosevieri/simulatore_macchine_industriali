@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 </head>
-<body>
+<body class="stu">
 <main class="app">
   <section class="stage" aria-label="Officina 3D">
     <canvas id="scene" tabindex="0" aria-label="Scena 3D: trascina per ruotare, rotellina per avvicinarti"></canvas>
@@ -37,7 +37,7 @@
     <div class="setup">
       <label class="wide">Macchina<select id="mach"></select></label>
       <label class="doc">Caso<select id="caseSel"></select></label>
-      <label class="modoRow">Modalità<select id="mode"><option value="guided">Guidata</option><option value="lez">Lezioni</option><option value="exam">Verifica</option></select></label>
+      <label class="modoRow">Modalità<select id="mode"><option value="guided">Guidata</option><option value="lez">Lezioni</option><option value="exam" hidden disabled>Verifica</option></select></label>
       <button id="newCase" class="main">Nuovo caso</button>
       <button id="mkLink" class="wide doc">Copia il link della prova per gli studenti</button><p id="linkTxt" class="wide empty doc" hidden></p>
     </div>

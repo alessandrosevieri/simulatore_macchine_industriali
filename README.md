@@ -8,17 +8,9 @@ Macchine disponibili: trapano a colonna (10 guasti), tornio parallelo con testa 
 
 W leva del trapano, S freno a pedale del tornio, A marcia o arresto. Trascina per girare intorno alla macchina, rotellina per avvicinarti.
 
-## Docente e studenti
+## Prove
 
-Gli studenti aprono l'indirizzo normale e vedono sempre la vista studente. Il docente aggiunge `?docente` in fondo all'indirizzo: solo così si apre la vista docente, con in fondo "Vedi come uno studente" per l'anteprima.
-
-Regola da mantenere in ogni modifica:
-
-- senza `?docente` nessun pulsante porta alla vista docente e si apre sempre la vista studente, anche se il browser ricorda la vista docente;
-- i link delle prove (`?prova=`) e delle lezioni (`?lezione=`) non contengono mai `?docente` e, se qualcuno lo aggiunge a mano, aprono comunque la vista studente;
-- nel portale della classe va messo l'indirizzo senza `?docente`. Non è una password: l'indirizzo con `?docente` non va condiviso.
-
-La vista docente mostra l'elenco dei casi, la modalità Verifica e il link della prova. Verifica su 100 punti: diagnosi 40, metodo 20, sicurezza 20, decisione sulla macchina 10, tempo 10. Il voto è indicativo. Non vengono raccolti dati degli studenti: i progressi restano nel browser.
+Gli studenti aprono la prova con un link. Punteggio su 100: diagnosi 40, metodo 20, sicurezza 20, decisione sulla macchina 10, tempo 10. Il voto è indicativo. Non vengono raccolti dati degli studenti: i progressi restano nel browser.
 
 ## Lezioni
 
@@ -26,13 +18,19 @@ In Modalità si sceglie "Lezioni": 79 esperienze guidate in 8 argomenti e tre li
 
 Ogni lezione segue cinque fasi sempre visibili: Capisci, Prepara, Osserva, Cambia, Concludi. Comincia con una spiegazione (che cosa si ha davanti, che cosa si vuole capire, che cosa fare, a che cosa serve) e finisce con che cosa è successo, che cosa si è fatto e perché, i pericoli reali e l'errore da evitare. In ogni momento lampeggia un solo comando; "Fallo per me" lo esegue. Le misure vengono preparate passo per passo e raccontate, senza tasti da tenere premuti. Le prove si possono fermare e rifare e, nelle lezioni con una prova o una lettura, alla fine c'è la prova libera.
 
-La scheda dello studente si compila da sola: previsioni, prove, valori, prove rifatte, aiuti, risposte e diario delle scelte. Resta nel browser finché la scheda è aperta; si stampa, si copia o si salva come file. In vista docente, in fondo all'elenco delle lezioni, "Confronta le schede" legge i file salvati e li mette a confronto, senza inviarli da nessuna parte.
+La scheda dello studente si compila da sola: previsioni, prove, valori, prove rifatte, aiuti, risposte e diario delle scelte. Resta nel browser finché la scheda è aperta; si stampa, si copia o si salva come file. I file salvati si possono confrontare tra loro senza inviarli da nessuna parte.
 
 File: `js/lezioni.js` testi e prove; `js/lezioni-guida.js` spiegazioni, pericoli ed errori da evitare (una riga per lezione); `js/lezioni-prove.js` grandezze e prove automatiche; `js/lezioni-comandi.js` collegamento con il simulatore; `js/lezioni-ui.js` e `js/lezioni-scheda.js` percorso e scheda, identici nei due simulatori: una modifica va copiata nell'altro.
 
 ## Segnalazioni
 
-Il pulsante "Segnala un problema" è sempre visibile in fondo al pannello. Le segnalazioni finiscono in due cartelle, fuori e durante il compito, che il docente apre dallo stesso pulsante con `?docente`. Restano nel browser: si consegnano copiando il testo, oppure partono da sole se in `js/raccolta.js` c'è il link precompilato di un modulo Google.
+Il pulsante "Segnala un problema" è sempre visibile, anche durante una prova: non toglie punti e non interrompe il lavoro. Ogni segnalazione parte da sola verso il foglio Google di chi cura il simulatore, scheda Lezioni oppure Verifiche.
+
+- "Segnalazione arrivata" compare solo quando il foglio ha confermato. Senza rete la segnalazione resta sul dispositivo e riparte dopo.
+- Insieme al testo partono: codice del caso, punto del programma, parametri, valori, ultime scelte, versione e misura dello schermo. Si leggono prima dell'invio in "Che cosa parte insieme al testo". Nessun nome e nessun dato personale.
+- Nelle prove il guasto non viene mai scritto: il codice del caso contiene una sigla che non lo rivela.
+- L'indirizzo del foglio è in `js/foglio.js` e serve solo ad aggiungere righe: da fuori il foglio non si può leggere. Su `localhost` si usa un indirizzo finto. A ogni pubblicazione va cambiata la `VERSIONE` nello stesso file.
+- `js/segnalazioni.js` è identico nei due simulatori: una modifica va copiata nell'altro.
 
 ## Attenzione
 
